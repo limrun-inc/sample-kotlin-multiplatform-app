@@ -1,24 +1,73 @@
-This is a Kotlin Multiplatform project targeting Android, iOS.
+# Kotlin Multiplatform sample
 
-* [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+A Kotlin Multiplatform app for Android and iOS with a shared Compose Multiplatform UI, which
+you build and run on [Limrun](https://limrun.com) cloud devices. You need no Mac, Xcode or
+Android SDK on your machine.
 
-* [/shared](./shared/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./shared/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./shared/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./shared/src/jvmMain/kotlin)
-    folder is the appropriate location.
+- `shared/` holds the Kotlin code and UI both apps use.
+- `androidApp/` is the Android app, with application ID `com.limrun.samplekotlinmultiplatformapp`.
+- `iosApp/` is the iOS entry point, with scheme `iosApp` and bundle ID
+  `com.limrun.samples.sample-kotlin-multiplatform-app`.
 
-### Running the apps
+## Setup
 
-Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and options:
+Get an API key from [Limrun Console](https://console.limrun.com), then install the `lim` CLI:
 
-- Android app: `./gradlew :androidApp:assembleDebug`
-- iOS app: open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+```bash
+npm install --global lim
+export LIM_API_KEY=lim_...
+```
 
----
+## Build and run with Limrun
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
+Run these commands from the repository root.
+
+### Android
+
+```bash
+lim gradle build . --task :androidApp:assembleDebug --upload sample-kotlin-multiplatform-app/android-debug.apk
+lim android create --install-asset sample-kotlin-multiplatform-app/android-debug.apk
+lim android launch-app com.limrun.samplekotlinmultiplatformapp --detach
+```
+
+The build runs on a remote Gradle sandbox and uploads the APK to Limrun Asset Storage. The
+emulator starts with the APK installed.
+
+### iOS
+
+```bash
+lim xcode build . --project iosApp/iosApp.xcodeproj --scheme iosApp
+lim ios create --attach
+```
+
+The build runs on a remote Xcode sandbox. `--attach` installs and launches the latest build
+on the new simulator, and each later `lim xcode build` reinstalls it.
+
+## Check the app
+
+The screen has a `Click me!` button that reveals a greeting. On Android:
+
+```bash
+lim android tap-element --text "Click me!"
+lim android element-tree --json | grep "Compose:"
+lim android screenshot ./android.png
+```
+
+On iOS, take a screenshot and read the screen:
+
+```bash
+lim ios screenshot ./ios.jpg
+lim ios ax tree --json
+```
+
+Delete each instance when you finish, with `lim android delete <id>` or `lim ios delete <id>`.
+
+## Local build
+
+Build the Android app with `./gradlew :androidApp:assembleDebug`. For iOS, open `iosApp/` in
+Xcode and run it from there.
+
+## Docs
+
+See [Build with Gradle](https://docs.limrun.com/android/build-with-gradle) and
+[Build with remote Xcode](https://docs.limrun.com/ios/build-with-xcode).
